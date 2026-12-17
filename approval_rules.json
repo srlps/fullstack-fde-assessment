@@ -1,0 +1,19 @@
+{
+  "tiers": [
+    {
+      "name": "vp",
+      "any": [
+        {"field": "effective_discount_pct", "operator": "gt", "value": 25}
+      ],
+      "approver": {"role": "vp_sales", "region": "ALL"}
+    },
+    {
+      "name": "regional_manager",
+      "any": [
+        {"field": "effective_discount_pct", "operator": "gt", "value": 15},
+        {"field": "net_total", "operator": "gte", "value": 25000}
+      ],
+      "approver": {"role": "regional_manager", "region": "$customer"}
+    }
+  ]
+}

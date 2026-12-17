@@ -1,0 +1,16 @@
+{
+  "database_path": "quotes.sqlite3",
+  "reporting_path": "data-pack_platform/reporting_db",
+  "stock_url": "http://127.0.0.1:8080",
+  "stock_timeout_seconds": 2,
+  "stock_attempts": 3,
+  "stock_backoff_seconds": 0.25,
+  "fixed_time": "2026-10-12T09:30:00-05:00",
+  "business_timezone": "America/Chicago",
+  "approval_policy_path": "approval_rules.json",
+  "rules": {
+    "low_confidence": 0.85,
+    "stock_max_age_hours": 24,
+    "reporting_max_age_hours": 36
+  }
+}

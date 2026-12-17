@@ -1,0 +1,40 @@
+---
+- timestamp: "2026-12-17T16:48:33.651-05:00"
+- user_prompt: "Create a configuration file for this project that permanently instructs you to:\n\n1. At the start of each session, read `.chat-history/log.md` for previous context.\n2. After each response, automatically append to that file using this exact format:\n\n---\n- timestamp: \"<ISO 8601 timestamp if available, otherwise estimate based on conversation order>\"\n- user_prompt: \"<the user's original prompt>\"\n- assistant_response_summary: \"<summary of what you generated or answered for this prompt>\"\n- files_affected: \"<comma-separated list of files created or modified, or none>\"\n\n3. Create the file/folder if they don't exist. Never delete previous entries.\n4. Do all of this silently - never ask for confirmation.\n\nRules:\n- Be precise about Files Affected, only include files explicitly created or modified during this response\n- Never skip an exchange, every prompt/response pair must be logged\n- Keep Assistant Response Summary concise but specific, mention function names, endpoints, or key decisions made\n- Never write secrets to the log: replace API keys, tokens, passwords and .env values with *** in every field, including user_prompt\n\nUse whatever config format or file your tool natively supports (e.g. CLAUDE.md, .cursor/rules, .github/copilot-instructions.md, GEMINI.md, or any equivalent)."
+- assistant_response_summary: "Created Copilot instructions and initialized the history log; logging is instructed before the final response and cannot be guaranteed by configuration alone."
+- files_affected: ".github/copilot-instructions.md, .chat-history/log.md"
+---
+- timestamp: "2026-12-17T16:54:34.076-05:00"
+- user_prompt: "I'm developing a simple python service using fast api and sqlite for the local database. the instructions are in [assessment_instructions.md](file:///d%3A/Repositorios/fullstack-fde-assessment/assessment_instructions.md) .\nnever edit the assessment instructions or the contents of data-pack_platform. they are the main sources of this assessment. build whatever you need for the python service on the root fo this repo. \n\nI want you to make a plan for implementing everything the assessment is asking me to implement. remember that if something is simplified for the purposes of this assessment, in the documentation you have to state the simplification and how it would be on a production environment.\n\ndon't start the implementation, just make the plan"
+- assistant_response_summary: "Planned a FastAPI and SQLite service covering pricing, stock retries, configurable routing, human approvals, audit, duplicate handling, tests, deliverables, production trade-offs, and the recording; no service implementation."
+- files_affected: ".chat-history/log.md"
+---
+- timestamp: "2026-12-17T16:59:22.492-05:00"
+- user_prompt: "I want you to move this implementation plan to an md file so we both can follow the progress on it. also add the tech stack. I want you to use python with fast api and local database with sqlite. also set a venv for the python environment"
+- assistant_response_summary: "Saved the implementation checklist and Python, FastAPI, and SQLite stack; created and verified a local virtual environment and added ignore rules. No service code or dependencies were installed."
+- files_affected: "IMPLEMENTATION_PLAN.md, .gitignore, .chat-history/log.md"
+---
+- timestamp: "2026-12-17T17:02:56.174-05:00"
+- user_prompt: "the injected time has to be configurable and also the posibility to set it as using the actual system clock"
+- assistant_response_summary: "Updated the plan to use a configurable fixed or system clock, defaulting to system time, with timezone-aware sample configuration, tests, and documentation."
+- files_affected: "IMPLEMENTATION_PLAN.md, .chat-history/log.md"
+---
+- timestamp: "2026-12-17T17:06:42.124-05:00"
+- user_prompt: "I also need an endpoint to create a quote. this is going to be the main entrypoint for a new quote thas is comming from the quote generation service. this is for the assessment so I can test any quote I want. the draft_quotes.json can still be processed with a different command automatically wich is going to start the main service, the mock api and process all the draft quotes one by one"
+- assistant_response_summary: "Extended the plan with a quote-creation endpoint and a separate command that starts both services and submits sample drafts sequentially; added corresponding tests and documentation."
+- files_affected: "IMPLEMENTATION_PLAN.md, .chat-history/log.md"
+---
+- timestamp: "2026-12-17T17:10:10.498-05:00"
+- user_prompt: "[IMPLEMENTATION_PLAN.md](file:///d%3A/Repositorios/fullstack-fde-assessment/IMPLEMENTATION_PLAN.md) start implementing until finishing step 3. always include tests so you can check your work. lets keep test coverage over 85%"
+- assistant_response_summary: "Implemented steps 1-3: FastAPI quote creation and approval workflow, SQLite audit and duplicates, pricing, stock retries, configurable clock and routing, and documentation. Verified 25 tests and 94.59% service coverage; sample-processing command remains pending."
+- files_affected: ".gitignore, requirements.txt, settings.json, approval_rules.json, quote_service/__init__.py, quote_service/config.py, quote_service/models.py, quote_service/reporting.py, quote_service/stock.py, quote_service/service.py, quote_service/main.py, tests/test_service.py, README.md, IMPLEMENTATION_PLAN.md, .chat-history/log.md"
+---
+- timestamp: "2026-12-17T17:16:58.5429082-05:00"
+- user_prompt: "remember the approval policy rules have to be configurable. so instead of routing with just code, make a configuration file just for the approval routing module and set it with the rules we have right now. the idea is that other devs can just change that file without having to ask for a change in the python source code."
+- assistant_response_summary: "Implemented approval_rules.json with ordered configurable conditions and role-based approver selection; policy changes apply on restart without Python changes."
+- files_affected: ".gitignore, requirements.txt, settings.json, approval_rules.json, quote_service/__init__.py, quote_service/config.py, quote_service/models.py, quote_service/reporting.py, quote_service/stock.py, quote_service/service.py, quote_service/main.py, tests/test_service.py, README.md, IMPLEMENTATION_PLAN.md, .chat-history/log.md"
+---
+- timestamp: "2026-12-17T17:22:52.812-05:00"
+- user_prompt: "finish this requirement. add the corresponding tests for fixed and current time. also make the default time as fixed with the time the instructions are asking for"
+- assistant_response_summary: "Set the assessment clock as default; tested both clock modes for pricing, freshness, backup and duplicate boundaries; fixed duplicate detection across daylight-saving changes. All 48 tests pass with 94.85% coverage."
+- files_affected: "settings.json, quote_service/config.py, quote_service/service.py, tests/test_service.py, README.md, IMPLEMENTATION_PLAN.md, .chat-history/log.md"
