@@ -135,6 +135,19 @@ def test_routed_workflow_and_access(api, drafts):
     assert action(api, draft_id, "approve", "S01").json()["workflow_status"] == "approved"
 
 
+def test_edit_quote_stub_does_not_change_quote_or_audit(api, drafts):
+    quote = create(api, drafts[0]).json()
+    draft_id = quote["draft_id"]
+    before_audit = api.get(f"/quotes/{draft_id}/audit").json()
+    response = api.patch(f"/quotes/{draft_id}", json={"proposed_discount_pct": 20})
+    assert response.status_code == 501
+    assert response.json() == {"detail": "Quote editing is not implemented"}
+    assert api.get(f"/quotes/{draft_id}").json() == quote
+    assert api.get(f"/quotes/{draft_id}/audit").json() == before_audit
+    assert api.patch("/quotes/unknown").status_code == 501
+    assert "501" in api.get("/openapi.json").json()["paths"]["/quotes/{draft_id}"]["patch"]["responses"]
+
+
 @pytest.mark.parametrize("stage", ["review", "manager", "final"])
 def test_rejection(api, drafts, stage):
     quote = create(api, drafts[1]).json()

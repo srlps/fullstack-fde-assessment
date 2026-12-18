@@ -74,8 +74,8 @@ Python directly with `.\.venv\Scripts\python.exe`.
   `duplicate_of` and avoid a second approval request.
 - [x] Record actions with actor, timestamp, action, and before/after status or
   field values.
-- [x] Stub quote editing and explain how edits would trigger repricing and
-  rerouting.
+- [x] Expose `PATCH /quotes/{draft_id}` as an HTTP 501 editing stub and explain
+  how edits would trigger repricing and rerouting.
 
 ## 4. Tests and assessment deliverables
 
@@ -87,27 +87,27 @@ Python directly with `.\.venv\Scripts\python.exe`.
   submissions, including its response and audit record.
 - [x] Test both clock modes and time-dependent pricing, freshness, backup
   availability, and duplicate detection.
-- [ ] Provide a separate sample-processing command that starts the service and
-  mock stock API, waits until both are ready, and submits all ten sample drafts
-  one by one through the creation endpoint.
-- [ ] Write `outputs/routing_results.json` in input order with the exact required
-  fields, statuses, and null values. Make sample runs deterministic, report
-  startup or submission failures, and clean up processes started by the
-  command without stopping unrelated services.
-- [ ] Create `README.md` using exactly these headings and order:
+- [x] Provide a separate sample-processing command that starts the service and
+  mock stock API, waits until both are ready, and submits drafts one by one
+  through the creation endpoint. Components are tested with synthetic data.
+- [ ] Run the implemented command when requested to generate and verify
+  `outputs/routing_results.json` for all ten supplied drafts. The command writes
+  ordered, validated results, reports failures, and cleans up its own processes;
+  it has not yet been run on the supplied drafts.
+- [x] Create `README.md` using exactly these headings and order:
   `# Ridgeline Quote Approvals`, `## Repository`, `## How to Run`,
   `## Approach`, `## Reliability`, and `## Production`.
-- [ ] Include setup, service, sample-processing, and test commands; describe
+- [x] Include setup, service, sample-processing, and test commands; describe
   pricing, routing, reliability, roles, clock configuration, stubs, and the
   key decision.
-- [ ] Document the quote-creation request and response, and explain the sample
+- [x] Document the quote-creation request and response, and explain the sample
   command's prerequisites, process lifecycle, and repeat-run behavior.
-- [ ] Include a Mermaid production deployment diagram, monitoring including
+- [x] Include a Mermaid production deployment diagram, monitoring including
   draft-to-approval time, production rule changes without a code release, and
   a two-week roadmap. Explain each simplification and its production equivalent.
-- [ ] Include `.env.example` with variable names and no values if the service
-  reads environment variables. Keep real `.env` files out of the submission.
-- [ ] Keep `.chat-history/` in the deliverables.
+- [x] Confirm `.env.example` is not required: the service reads JSON settings,
+  not environment variables. Keep real `.env` files out of the submission.
+- [x] Keep `.chat-history/` in the deliverables.
 
 ## 5. Recording and submission
 

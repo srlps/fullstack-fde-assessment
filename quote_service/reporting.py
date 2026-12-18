@@ -10,6 +10,8 @@ from quote_service.models import Draft
 
 
 class ReportingData:
+    """Load product, customer, pricing, and approver records from CSV exports."""
+
     def __init__(self, path: Path):
         def rows(name: str) -> list[dict[str, str]]:
             with (path / name).open(encoding="utf-8-sig", newline="") as file:
@@ -25,6 +27,7 @@ class ReportingData:
             raise ValueError("Reporting export timestamp must include a UTC offset")
 
     def price(self, draft: Draft, now: datetime, rules: Rules) -> tuple[dict, list[dict]]:
+        """Return quote totals and review flags for the draft at the given time."""
         flags = [
             {"line": line.line, "reason": f"extraction confidence {line.extraction_confidence}"}
             for line in draft.lines if line.extraction_confidence < rules.low_confidence
@@ -89,6 +92,10 @@ class ReportingData:
 
     def route(self, customer_id: str, net: Decimal, discount: Decimal,
               today: date, policy: ApprovalPolicy) -> str | None:
+        """Resolve the matching tier and available backup, or None for specialist-only.
+
+        Raise ValueError when no unique approver or valid backup can be resolved.
+        """
         values = {"net_total": net, "effective_discount_pct": discount}
         comparisons = {
             "gt": operator.gt, "gte": operator.ge, "lt": operator.lt,
@@ -125,3 +132,5 @@ class ReportingData:
                 return approver_id
             approver_id = person["backup_approver_id"]
         raise ValueError("No available backup approver")
+"""Read-only reporting data, pricing, and approval routing."""
+

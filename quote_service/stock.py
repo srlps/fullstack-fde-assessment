@@ -10,6 +10,8 @@ from quote_service.models import Draft
 
 
 class StockItem(BaseModel):
+    """Validated stock snapshot for one part across warehouses."""
+
     part_number: str
     warehouses: dict[str, int]
     as_of: datetime
@@ -17,6 +19,7 @@ class StockItem(BaseModel):
     @field_validator("as_of")
     @classmethod
     def aware_timestamp(cls, value: datetime) -> datetime:
+        """Require a stock timestamp with a UTC offset."""
         if value.utcoffset() is None:
             raise ValueError("Stock timestamp must include a UTC offset")
         return value
@@ -24,12 +27,15 @@ class StockItem(BaseModel):
     @field_validator("warehouses")
     @classmethod
     def valid_warehouses(cls, value: dict[str, int]) -> dict[str, int]:
+        """Require at least one warehouse and nonnegative quantities."""
         if not value or any(quantity < 0 for quantity in value.values()):
             raise ValueError("Invalid warehouse quantities")
         return value
 
 
 class StockClient:
+    """Read stock with bounded retries and produce specialist review flags."""
+
     def __init__(self, settings: Settings, client: httpx.Client | None = None,
                  sleep: Callable[[float], None] = time.sleep):
         self.settings = settings
@@ -37,6 +43,7 @@ class StockClient:
         self.sleep = sleep
 
     def check(self, draft: Draft, now: datetime) -> list[dict]:
+        """Check each draft line and return missing, unavailable, or stale flags."""
         flags = []
         for line in draft.lines:
             item, reason = self.fetch(line.part_number)
@@ -50,6 +57,7 @@ class StockClient:
         return flags
 
     def fetch(self, part_number: str) -> tuple[StockItem | None, str | None]:
+        """Return an item or review reason; propagate non-retryable HTTP errors."""
         for attempt in range(self.settings.stock_attempts):
             try:
                 response = self.client.get(
@@ -73,3 +81,5 @@ class StockClient:
             if attempt + 1 < self.settings.stock_attempts:
                 self.sleep(self.settings.stock_backoff_seconds * (2 ** attempt))
         return None, "stock unavailable after retries"
+"""Stock API access and freshness checks."""
+

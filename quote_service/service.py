@@ -11,6 +11,8 @@ from quote_service.stock import StockClient
 
 
 class ServiceError(Exception):
+    """A workflow failure with the HTTP status and message to return."""
+
     def __init__(self, status_code: int, detail: str):
         self.status_code = status_code
         self.detail = detail
@@ -18,6 +20,7 @@ class ServiceError(Exception):
 
 
 def line_signature(draft: Draft) -> str:
+    """Canonicalize part, quantity, and unit multisets for duplicate detection."""
     lines = sorted(
         (line.part_number, str(line.quantity.normalize()), line.unit)
         for line in draft.lines
@@ -26,6 +29,8 @@ def line_signature(draft: Draft) -> str:
 
 
 class QuoteService:
+    """Process drafts and persist quote state and audit events in SQLite."""
+
     def __init__(self, settings: Settings, stock: StockClient | None = None):
         self.settings = settings
         self.reporting = ReportingData(settings.reporting_path)
@@ -35,6 +40,7 @@ class QuoteService:
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
+        """Yield a transactional connection and close it after commit or rollback."""
         connection = sqlite3.connect(self.settings.database_path, timeout=30)
         connection.row_factory = sqlite3.Row
         try:
@@ -44,6 +50,7 @@ class QuoteService:
             connection.close()
 
     def initialize(self) -> None:
+        """Create quote and audit tables and the duplicate lookup index if absent."""
         with self.connect() as db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS quotes (
@@ -69,6 +76,7 @@ class QuoteService:
 
     def audit(self, db: sqlite3.Connection, draft_id: str, actor: str, action: str,
               before: dict | None, after: dict) -> None:
+        """Append a state-change snapshot using the caller's transaction."""
         db.execute(
             "INSERT INTO audit (draft_id, actor, action, timestamp, before_json, after_json) "
             "VALUES (?, ?, ?, ?, ?, ?)",
@@ -77,6 +85,10 @@ class QuoteService:
         )
 
     def create(self, draft: Draft, actor: str) -> dict:
+        """Price and route a draft, or record it as a duplicate, atomically.
+
+        Raise ServiceError for a reused draft ID or unavailable routing.
+        """
         now = self.settings.now()
         signature = line_signature(draft)
         with self.connect() as db:
@@ -134,11 +146,13 @@ class QuoteService:
             return quote
 
     def list_quotes(self) -> list[dict]:
+        """Return all persisted quotes in insertion order."""
         with self.connect() as db:
             return [json.loads(row["quote_json"]) for row in
                     db.execute("SELECT quote_json FROM quotes ORDER BY rowid")]
 
     def get_quote(self, draft_id: str) -> dict:
+        """Return a quote or raise ServiceError if its draft ID is unknown."""
         with self.connect() as db:
             row = db.execute("SELECT quote_json FROM quotes WHERE draft_id = ?", (draft_id,)).fetchone()
         if row is None:
@@ -146,6 +160,7 @@ class QuoteService:
         return json.loads(row["quote_json"])
 
     def history(self, draft_id: str) -> list[dict]:
+        """Return a quote's audit snapshots in recorded order."""
         self.get_quote(draft_id)
         with self.connect() as db:
             rows = db.execute("SELECT * FROM audit WHERE draft_id = ? ORDER BY id", (draft_id,))
@@ -157,6 +172,7 @@ class QuoteService:
             } for row in rows]
 
     def transition(self, draft_id: str, actor: str, action: str) -> dict:
+        """Authorize and atomically apply a review, approval, or rejection."""
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT quote_json FROM quotes WHERE draft_id = ?", (draft_id,)).fetchone()
@@ -191,3 +207,5 @@ class QuoteService:
                        (json.dumps(quote), draft_id))
             self.audit(db, draft_id, actor, action, before, quote)
             return quote
+"""SQLite-backed quote processing, approval workflow, and audit history."""
+
